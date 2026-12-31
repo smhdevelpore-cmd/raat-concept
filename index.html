@@ -10,7 +10,7 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="RAAT — The night, bottled.">
 <meta property="og:description" content="A concept attar brand. Oud, rose and amber — one bottle, one night.">
-<meta property="og:image" content="assets/asset-9ffa0348.webp">
+<meta property="og:image" content="assets/asset-a8794c78.webp">
 <meta name="theme-color" content="#120a14">
 <script>document.documentElement.classList.add('js');</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -253,8 +253,27 @@ body.intro-lock{overflow:hidden}
 .pdp{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);
   gap:clamp(36px,6vw,96px);align-items:start}
 .pdp-media{position:sticky;top:96px}
-.pdp-media .frame{aspect-ratio:4/5}
-.pdp-media .frame img{object-position:50% 42%}
+.pdp-media .frame{aspect-ratio:4/5;margin:0 auto;
+  width:min(100%,calc((100svh - 210px) * 4 / 5))}
+.pdp-media .frame img{top:0;height:100%;object-position:50% 42%}
+.pdp-media .frame canvas,.pdp-media .frame video{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  object-position:50% 42%}
+.pdp-media .frame canvas,.pdp-media .frame video{display:none}
+.pdp-media .frame video{opacity:0;pointer-events:none}
+.pack-thread{display:none}
+/* scene mode: the sticky media scrubs the packaging film while the
+   bottle copy scrolls past it (poster stays for reduced motion) */
+@media(prefers-reduced-motion:no-preference){
+  .js .pdp-media .frame canvas{display:block}
+  .js .pdp-media .frame video{display:block}
+  .js .pdp.video-scrub .pdp-media .frame video{opacity:1}
+  .js .pdp.video-scrub .pdp-media .frame canvas{display:none}
+  .js .pack-thread{display:block;height:1px;background:var(--line);
+    margin-top:18px;position:relative;overflow:hidden}
+  .js .pack-thread i{position:absolute;inset:0;background:var(--amber);
+    transform-origin:left;transform:scaleX(0)}
+}
 .pdp-info h2{font-family:var(--serif);font-weight:400;line-height:.9;letter-spacing:.06em;
   font-size:clamp(3.6rem,7vw,6.4rem);margin-top:22px}
 .pdp-info .tag{font-family:var(--serif);font-style:italic;font-weight:300;
@@ -593,7 +612,7 @@ footer a:hover{color:var(--amber-soft)}
   <!-- ======== film: the bottle, shot — scroll scrubs the film ======== -->
   <section class="film-wrap" id="filmWrap" aria-label="RAAT — the night, bottled. A short product film that plays as you scroll.">
     <div class="film-stage" id="filmStage">
-      <img class="film-poster" id="filmPoster" src="assets/asset-9ffa0348.webp" width="2048" height="1152"
+      <img class="film-poster" id="filmPoster" src="assets/asset-a8794c78.webp" width="2048" height="1152"
            fetchpriority="high" decoding="async"
            alt="The RAAT attar bottle — dark plum glass with a brushed brass cap and bone label — standing on wet stone with rose petals, oud wood and a thread of smoke in warm night light.">
       <video id="filmVideo" src="assets/hero-film.mp4" muted playsinline preload="auto" aria-hidden="true" tabindex="-1" disablepictureinpicture></video>
@@ -662,17 +681,19 @@ footer a:hover{color:var(--amber-soft)}
   <section class="section" id="product" aria-labelledby="product-h">
     <div class="sec-head reveal"><span class="mono">01</span>
       <h2 id="product-h">The <em>bottle</em></h2><span class="rule" aria-hidden="true"></span></div>
-    <div class="pdp">
+    <div class="pdp" id="pdpWrap">
       <div class="pdp-media">
         <figure>
-          <div class="frame mask-reveal">
-            <img src="assets/asset-1ea8bea8.webp" width="1408" height="1760" loading="lazy" decoding="async"
-                 data-plx="0.06"
+          <div class="frame" id="packFrame">
+            <img src="assets/asset-f2c5d46c.webp" width="1408" height="1760" loading="lazy" decoding="async"
                  alt="The RAAT bottle beside its deep plum rigid gift box with a fine gold border, resting on rumpled linen in dusk light.">
+            <video id="packVideo" src="assets/packaging-film.mp4" muted playsinline preload="none" aria-hidden="true" tabindex="-1" disablepictureinpicture></video>
+            <canvas id="packCanvas" aria-hidden="true"></canvas>
           </div>
+          <div class="pack-thread" aria-hidden="true"><i id="packFill"></i></div>
           <figcaption class="caption mono">
             <span id="packCaption">12 ml — bottle &amp; rigid plum box</span>
-            <span>Concept render</span>
+            <span>Concept film</span>
           </figcaption>
         </figure>
       </div>
@@ -727,7 +748,7 @@ footer a:hover{color:var(--amber-soft)}
   <section class="ingredients" id="notes" aria-labelledby="notes-h">
     <div class="ingredients-stage">
       <div class="ingredients-media">
-        <img src="assets/asset-f9847c98.webp" width="2048" height="1152" loading="lazy" decoding="async"
+        <img src="assets/asset-2bbf77ce.webp" width="2048" height="1152" loading="lazy" decoding="async"
              alt="A deep red Damask rose beside dark oud wood chips and glowing amber resin crystals, with a small brass dish of golden attar oil on wet stone.">
         <video id="notesVideo" src="assets/ingredients-film.mp4" muted playsinline preload="none" aria-hidden="true" tabindex="-1" disablepictureinpicture></video>
         <canvas id="notesCanvas" aria-hidden="true"></canvas>
@@ -776,7 +797,7 @@ footer a:hover{color:var(--amber-soft)}
         <div class="ritual-media">
           <figure>
             <div class="frame">
-              <img src="assets/asset-e19335cb.webp" width="1408" height="1760" loading="lazy" decoding="async"
+              <img src="assets/asset-2f99fd4d.webp" width="1408" height="1760" loading="lazy" decoding="async"
                    alt="Hands in candlelight placing a drop of golden attar oil onto a wrist with a glass dropper, the open RAAT bottle resting on marble beside them.">
               <video id="ritualVideo" src="assets/ritual-film.mp4" muted playsinline preload="none" aria-hidden="true" tabindex="-1" disablepictureinpicture></video>
               <canvas id="ritualCanvas" aria-hidden="true"></canvas>
@@ -846,7 +867,7 @@ footer a:hover{color:var(--amber-soft)}
     <div class="journal-grid">
       <article class="journal-entry reveal">
         <div class="frame mask-reveal">
-          <img src="assets/asset-9ffa0348.webp" width="2048" height="1152" loading="lazy" decoding="async"
+          <img src="assets/asset-a8794c78.webp" width="2048" height="1152" loading="lazy" decoding="async"
                alt="The RAAT bottle on wet stone at night, rose petals at its base and smoke curling past the brass cap.">
         </div>
         <span class="mono">Entry 01 — Origin</span>
@@ -858,7 +879,7 @@ footer a:hover{color:var(--amber-soft)}
       </article>
       <article class="journal-entry reveal" style="--d:.08s">
         <div class="frame mask-reveal">
-          <img src="assets/asset-f9847c98.webp" width="2048" height="1152" loading="lazy" decoding="async"
+          <img src="assets/asset-2bbf77ce.webp" width="2048" height="1152" loading="lazy" decoding="async"
                alt="Oud wood chips, a Damask rose and amber resin crystals beside a brass dish of golden oil.">
         </div>
         <span class="mono">Entry 02 — Sourcing note</span>
@@ -870,7 +891,7 @@ footer a:hover{color:var(--amber-soft)}
       </article>
       <article class="journal-entry reveal" style="--d:.16s">
         <div class="frame mask-reveal">
-          <img src="assets/asset-e19335cb.webp" width="1408" height="1760" loading="lazy" decoding="async"
+          <img src="assets/asset-2f99fd4d.webp" width="1408" height="1760" loading="lazy" decoding="async"
                alt="A drop of attar oil being placed on a wrist with a glass dropper in candlelight.">
         </div>
         <span class="mono">Entry 03 — Ritual note</span>
@@ -886,7 +907,7 @@ footer a:hover{color:var(--amber-soft)}
   <!-- ======== end ======== -->
   <section class="end" aria-labelledby="end-h">
     <div class="end-media">
-      <img src="assets/asset-9ffa0348.webp" width="2048" height="1152" loading="lazy" decoding="async"
+      <img src="assets/asset-a8794c78.webp" width="2048" height="1152" loading="lazy" decoding="async"
            data-plx="0.07" alt="" aria-hidden="true">
     </div>
     <div class="end-shade" aria-hidden="true"></div>
@@ -1465,7 +1486,7 @@ footer a:hover{color:var(--amber-soft)}
       if (soundState) soundState.textContent = soundOn ? "On" : "Off";
       var now = audioCtx.currentTime;
       masterGain.gain.cancelScheduledValues(now);
-      masterGain.gain.setTargetAtTime(soundOn ? 0.055 : 0, now, soundOn ? 0.9 : 0.35);
+      masterGain.gain.setTargetAtTime(soundOn ? 0.16 : 0, now, soundOn ? 0.9 : 0.35);
       if (soundOn) {
         audioCtx.resume();
       } else {
@@ -1481,7 +1502,7 @@ footer a:hover{color:var(--amber-soft)}
     });
   }
 
-  /* ---------- scene films: ingredients + ritual ----------
+  /* ---------- scene films: packaging + ingredients + ritual ----------
      Same runtime frame-capture technique as the hero film, but lazy:
      each film is a statically-referenced mp4 with preload="none";
      capture starts only when its section nears the viewport (never
@@ -1741,7 +1762,8 @@ footer a:hover{color:var(--amber-soft)}
       var vh = window.innerHeight;
       var rect = wrap.getBoundingClientRect();
       var total = Math.max(wrap.offsetHeight - vh, 1);
-      var p = clamp(-rect.top / total, 0, 1);
+      var p = cfg.progress ? cfg.progress()
+                           : clamp(-rect.top / total, 0, 1);
       if (firstUpdate) {
         smoothP = p; firstUpdate = false;
       } else {
@@ -1776,6 +1798,32 @@ footer a:hover{color:var(--amber-soft)}
     if (ritualFill) ritualFill.style.transform = "scaleX(" + p.toFixed(3) + ")";
   }
   if (!reduced) {
+    /* packaging: desktop scrubs while the sticky bottle sits beside
+       the scrolling copy; on phones the film itself travels through
+       the viewport, so progress follows the frame, not the section */
+    var pdpWrap = document.getElementById("pdpWrap");
+    var packFrame = document.getElementById("packFrame");
+    var packFill = document.getElementById("packFill");
+    var packagingScene = makeScene({
+      wrap: pdpWrap,
+      video: document.getElementById("packVideo"),
+      canvas: document.getElementById("packCanvas"),
+      count: 73, encodeW: 848, snapshotW: 640, focusX: 0.5, focusY: 0.42,
+      time: mapFn([[0, 0], [0.3, 0.28], [0.6, 0.58], [1, 1]]),
+      progress: function(){
+        var vh = window.innerHeight;
+        if (window.innerWidth <= 900 && packFrame) {
+          var r = packFrame.getBoundingClientRect();
+          return clamp((vh * 0.92 - r.top) / (vh * 0.84), 0, 1);
+        }
+        var rect = pdpWrap.getBoundingClientRect();
+        var total = Math.max(pdpWrap.offsetHeight - vh, 1);
+        return clamp(-rect.top / total, 0, 1);
+      },
+      onProgress: function(p){
+        if (packFill) packFill.style.transform = "scaleX(" + p.toFixed(3) + ")";
+      }
+    });
     var notesScene = makeScene({
       wrap: notesSection,
       video: document.getElementById("notesVideo"),
@@ -1791,6 +1839,7 @@ footer a:hover{color:var(--amber-soft)}
       time: mapFn([[0, 0], [0.25, 0.2], [0.5, 0.46], [0.75, 0.72], [1, 1]]),
       onProgress: ritualProgress
     });
+    if (packagingScene) scenes.push(packagingScene);
     if (notesScene) scenes.push(notesScene);
     if (ritualScene) scenes.push(ritualScene);
   }
