@@ -309,9 +309,9 @@ body.intro-lock{overflow:hidden}
 .honest .mono{color:var(--amber)}
 .honest p{margin-top:10px;line-height:1.65;color:var(--bone-70);font-size:.98rem}
 @media(max-width:900px){
-  .pdp{grid-template-columns:1fr}
-  .pdp-media{position:static}
-  .pdp-media .frame{aspect-ratio:4/4.4}
+  .pdp{display:block;margin-bottom:36px}
+  .pdp-media{position:sticky;top:64px;z-index:3;background:var(--plum);padding-bottom:10px}
+  .pdp-media .frame{aspect-ratio:auto;height:44svh}
   .pyramid .row{grid-template-columns:84px 1fr}
 }
 @media(max-width:520px){.specs{grid-template-columns:1fr}}
@@ -688,7 +688,7 @@ footer a:hover{color:var(--amber-soft)}
           <div class="frame" id="packFrame">
             <img src="assets/asset-f2c5d46c.webp" width="1408" height="1760" loading="lazy" decoding="async"
                  alt="The RAAT bottle beside its deep plum rigid gift box with a fine gold border, resting on rumpled linen in dusk light.">
-            <img class="sheet-src" data-pack-sheet src="assets/packaging-sheet-1.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"><img class="sheet-src" data-pack-sheet src="assets/packaging-sheet-2.webp" alt="" aria-hidden="true" loading="lazy" decoding="async">
+            <img class="sheet-src" data-pack-sheet src="assets/packaging-sheet-1.webp" alt="" aria-hidden="true" fetchpriority="low" decoding="async"><img class="sheet-src" data-pack-sheet src="assets/packaging-sheet-2.webp" alt="" aria-hidden="true" fetchpriority="low" decoding="async">
             <canvas id="packCanvas" aria-hidden="true"></canvas>
           </div>
           <div class="pack-thread" aria-hidden="true"><i id="packFill"></i></div>
@@ -751,7 +751,7 @@ footer a:hover{color:var(--amber-soft)}
       <div class="ingredients-media">
         <img src="assets/asset-2bbf77ce.webp" width="2048" height="1152" loading="lazy" decoding="async"
              alt="A deep red Damask rose beside dark oud wood chips and glowing amber resin crystals, with a small brass dish of golden attar oil on wet stone.">
-        <img class="sheet-src" data-notes-sheet src="assets/ingredients-sheet-1.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"><img class="sheet-src" data-notes-sheet src="assets/ingredients-sheet-2.webp" alt="" aria-hidden="true" loading="lazy" decoding="async">
+        <img class="sheet-src" data-notes-sheet src="assets/ingredients-sheet-1.webp" alt="" aria-hidden="true" fetchpriority="low" decoding="async"><img class="sheet-src" data-notes-sheet src="assets/ingredients-sheet-2.webp" alt="" aria-hidden="true" fetchpriority="low" decoding="async">
         <canvas id="notesCanvas" aria-hidden="true"></canvas>
         <div class="ingredients-grade" aria-hidden="true"></div>
       </div>
@@ -800,7 +800,7 @@ footer a:hover{color:var(--amber-soft)}
             <div class="frame">
               <img src="assets/asset-2f99fd4d.webp" width="1408" height="1760" loading="lazy" decoding="async"
                    alt="Hands in candlelight placing a drop of golden attar oil onto a wrist with a glass dropper, the open RAAT bottle resting on marble beside them.">
-              <img class="sheet-src" data-ritual-sheet src="assets/ritual-sheet-1.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"><img class="sheet-src" data-ritual-sheet src="assets/ritual-sheet-2.webp" alt="" aria-hidden="true" loading="lazy" decoding="async">
+              <img class="sheet-src" data-ritual-sheet src="assets/ritual-sheet-1.webp" alt="" aria-hidden="true" fetchpriority="low" decoding="async"><img class="sheet-src" data-ritual-sheet src="assets/ritual-sheet-2.webp" alt="" aria-hidden="true" fetchpriority="low" decoding="async">
               <canvas id="ritualCanvas" aria-hidden="true"></canvas>
             </div>
             <div class="ritual-thread" aria-hidden="true"><i id="ritualFill"></i></div>
@@ -976,7 +976,7 @@ footer a:hover{color:var(--amber-soft)}
      currentTime scrubbing on slower devices, which seeks in steps —
      the sticking the reader felt. */
   function canvasDpr(){
-    var cap = 1.25;
+    var cap = window.innerWidth <= 820 ? 1 : 1.25;
     return Math.min(window.devicePixelRatio || 1, cap);
   }
   function makeSheetFilm(cfg){
@@ -984,7 +984,7 @@ footer a:hover{color:var(--amber-soft)}
     var perSheet = Math.ceil(cfg.count / cfg.sheets.length);
     var bitmaps = new Array(cfg.sheets.length);
     var lastIndex = -1, lastW = 0, lastH = 0, dirty = true;
-    var readyPromises = cfg.sheets.map(function(img, si){
+    var readyPromises = cfg.sheets.map(function(img, si){ img.loading = "eager"; if (img.dataset && img.dataset.src && !img.src) img.src = img.dataset.src;
       function decode(){
         var done = function(bmp){ bitmaps[si] = bmp || img; dirty = true; };
         if (typeof createImageBitmap === "function") {
@@ -1115,7 +1115,7 @@ footer a:hover{color:var(--amber-soft)}
       var opacity = clamp(Math.min(inP, 1 - outP) * 1.7, 0, 1);
       var drift = (1 - inP) * 46 - outP * 64;
       el.style.opacity = opacity.toFixed(3);
-      var blurQ = Math.round((1 - opacity) * 20) / 2;
+      var blurQ = mobileMQ.matches ? 0 : Math.round((1 - opacity) * 20) / 2;
       if (el._blurQ !== blurQ) { el._blurQ = blurQ; el.style.filter = blurQ ? "blur(" + blurQ + "px)" : "none"; }
       el.style.transform = mobileMQ.matches
         ? "translateY(" + drift.toFixed(1) + "px)"
@@ -1409,10 +1409,7 @@ footer a:hover{color:var(--amber-soft)}
       time: mapFn([[0, 0], [0.3, 0.28], [0.6, 0.58], [1, 1]]),
       progress: function(){
         var vh = window.innerHeight;
-        if (window.innerWidth <= 900 && packFrame) {
-          var r = packFrame.getBoundingClientRect();
-          return clamp((vh * 0.92 - r.top) / (vh * 0.84), 0, 1);
-        }
+
         var rect = pdpWrap.getBoundingClientRect();
         var total = Math.max(pdpWrap.offsetHeight - vh, 1);
         return clamp(-rect.top / total, 0, 1);
