@@ -103,6 +103,7 @@ body.intro-lock{overflow:hidden}
 .film-stage{position:relative;background:var(--plum)}
 .film-poster{display:block;width:100%;height:70svh;object-fit:cover;object-position:66% 50%}
 #filmCanvas{display:none}
+.sheet-src{display:none!important}
 #filmVideo{display:none}
 .film-shade{display:none}
 .beat{padding:28px 20px}
@@ -351,11 +352,11 @@ body.intro-lock{overflow:hidden}
 .note-item.active .num{color:var(--note-accent)}
 .note-item.active h3{color:var(--bone)}
 /* notes grade shift — applies to poster, film canvas and fallback video alike */
-.ingredients[data-grade="oud"] .ingredients-media :is(img,canvas,video){
+.ingredients[data-grade="oud"] .ingredients-media :is(img,video){
   filter:sepia(.5) saturate(.8) hue-rotate(-14deg) brightness(.8) contrast(1.1)}
-.ingredients[data-grade="rose"] .ingredients-media :is(img,canvas,video){
+.ingredients[data-grade="rose"] .ingredients-media :is(img,video){
   filter:saturate(1.35) hue-rotate(-16deg) brightness(.94) contrast(1.06)}
-.ingredients[data-grade="amber"] .ingredients-media :is(img,canvas,video){
+.ingredients[data-grade="amber"] .ingredients-media :is(img,video){
   filter:sepia(.38) saturate(1.35) hue-rotate(-8deg) brightness(1.07) contrast(1.03)}
 .ingredients-grade{position:absolute;inset:0;pointer-events:none;mix-blend-mode:overlay;
   background-color:transparent;transition:background-color 1.1s var(--ease)}
@@ -615,7 +616,7 @@ footer a:hover{color:var(--amber-soft)}
       <img class="film-poster" id="filmPoster" src="assets/asset-a8794c78.webp" width="2048" height="1152"
            fetchpriority="high" decoding="async"
            alt="The RAAT attar bottle — dark plum glass with a brushed brass cap and bone label — standing on wet stone with rose petals, oud wood and a thread of smoke in warm night light.">
-      <video id="filmVideo" src="assets/hero-film.mp4" muted playsinline preload="auto" aria-hidden="true" tabindex="-1" disablepictureinpicture></video>
+      <img class="sheet-src" data-hero-sheet src="assets/hero-sheet-1.webp" alt="" aria-hidden="true" fetchpriority="high" decoding="async"><img class="sheet-src" data-hero-sheet src="assets/hero-sheet-2.webp" alt="" aria-hidden="true" decoding="async">
       <canvas id="filmCanvas" aria-hidden="true"></canvas>
       <div class="film-shade" aria-hidden="true"></div>
       <div class="film-light" id="filmLight" aria-hidden="true"></div>
@@ -687,7 +688,7 @@ footer a:hover{color:var(--amber-soft)}
           <div class="frame" id="packFrame">
             <img src="assets/asset-f2c5d46c.webp" width="1408" height="1760" loading="lazy" decoding="async"
                  alt="The RAAT bottle beside its deep plum rigid gift box with a fine gold border, resting on rumpled linen in dusk light.">
-            <video id="packVideo" src="assets/packaging-film.mp4" muted playsinline preload="none" aria-hidden="true" tabindex="-1" disablepictureinpicture></video>
+            <img class="sheet-src" data-pack-sheet src="assets/packaging-sheet-1.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"><img class="sheet-src" data-pack-sheet src="assets/packaging-sheet-2.webp" alt="" aria-hidden="true" loading="lazy" decoding="async">
             <canvas id="packCanvas" aria-hidden="true"></canvas>
           </div>
           <div class="pack-thread" aria-hidden="true"><i id="packFill"></i></div>
@@ -750,7 +751,7 @@ footer a:hover{color:var(--amber-soft)}
       <div class="ingredients-media">
         <img src="assets/asset-2bbf77ce.webp" width="2048" height="1152" loading="lazy" decoding="async"
              alt="A deep red Damask rose beside dark oud wood chips and glowing amber resin crystals, with a small brass dish of golden attar oil on wet stone.">
-        <video id="notesVideo" src="assets/ingredients-film.mp4" muted playsinline preload="none" aria-hidden="true" tabindex="-1" disablepictureinpicture></video>
+        <img class="sheet-src" data-notes-sheet src="assets/ingredients-sheet-1.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"><img class="sheet-src" data-notes-sheet src="assets/ingredients-sheet-2.webp" alt="" aria-hidden="true" loading="lazy" decoding="async">
         <canvas id="notesCanvas" aria-hidden="true"></canvas>
         <div class="ingredients-grade" aria-hidden="true"></div>
       </div>
@@ -799,7 +800,7 @@ footer a:hover{color:var(--amber-soft)}
             <div class="frame">
               <img src="assets/asset-2f99fd4d.webp" width="1408" height="1760" loading="lazy" decoding="async"
                    alt="Hands in candlelight placing a drop of golden attar oil onto a wrist with a glass dropper, the open RAAT bottle resting on marble beside them.">
-              <video id="ritualVideo" src="assets/ritual-film.mp4" muted playsinline preload="none" aria-hidden="true" tabindex="-1" disablepictureinpicture></video>
+              <img class="sheet-src" data-ritual-sheet src="assets/ritual-sheet-1.webp" alt="" aria-hidden="true" loading="lazy" decoding="async"><img class="sheet-src" data-ritual-sheet src="assets/ritual-sheet-2.webp" alt="" aria-hidden="true" loading="lazy" decoding="async">
               <canvas id="ritualCanvas" aria-hidden="true"></canvas>
             </div>
             <div class="ritual-thread" aria-hidden="true"><i id="ritualFill"></i></div>
@@ -950,7 +951,7 @@ footer a:hover{color:var(--amber-soft)}
   /* ---------- smooth scroll (Lenis when available, native otherwise) ---------- */
   var lenis = null;
   if (!reduced && typeof window.Lenis === "function") {
-    lenis = new window.Lenis({ lerp: 0.085, wheelMultiplier: 1, smoothWheel: true });
+    lenis = new window.Lenis({ lerp: 0.11, wheelMultiplier: 1, smoothWheel: true });
     var rafLenis = function(t){ lenis.raf(t); requestAnimationFrame(rafLenis); };
     requestAnimationFrame(rafLenis);
   }
@@ -967,32 +968,75 @@ footer a:hover{color:var(--amber-soft)}
     });
   });
 
-  /* ---------- the film: 121 frames, decoded once, drawn on canvas ----------
-     Scroll scrubs the frame sequence directly (never a video element's
-     currentTime), so reverse scroll reverses the film exactly. */
-  /* ---------- the film: ONE mp4, decoded into frames at load ----------
-     The film ships as a single statically-referenced video file, so the
-     page exports and shares as one self-contained HTML file that plays
-     offline from file://. At runtime we seek through the video once
-     during the preloader, capturing 97 frames; scroll then scrubs
-     those frames on canvas exactly (never a video element's
-     currentTime), so reverse scroll reverses the film frame-for-frame.
-     Fallbacks: capture slow/failing -> eased currentTime scrub of the
-     video itself; video failing -> poster under the same beats. */
-  var FRAME_COUNT = 97;
-  var canvas = document.getElementById("filmCanvas");
-  var ctx = canvas.getContext("2d");
-  var filmVideo = document.getElementById("filmVideo");
-  var frames = new Array(FRAME_COUNT);
-  var framesReady = new Array(FRAME_COUNT);
-  var framesCaptured = 0;
+  /* ---------- film sprite sheets ----------
+     Each film is pre-extracted into two WebP sprite sheets (frames in a
+     grid). No runtime video seeking, no frame capture, no per-frame
+     JPEG decode: sheets decode once (async), scroll draws a sub-rect
+     of the decoded bitmap. The old capture pipeline aborted to
+     currentTime scrubbing on slower devices, which seeks in steps —
+     the sticking the reader felt. */
+  function canvasDpr(){
+    var cap = 1.25;
+    return Math.min(window.devicePixelRatio || 1, cap);
+  }
+  function makeSheetFilm(cfg){
+    var canvas = cfg.canvas, ctx = canvas.getContext("2d");
+    var perSheet = Math.ceil(cfg.count / cfg.sheets.length);
+    var bitmaps = new Array(cfg.sheets.length);
+    var lastIndex = -1, lastW = 0, lastH = 0, dirty = true;
+    var readyPromises = cfg.sheets.map(function(img, si){
+      function decode(){
+        var done = function(bmp){ bitmaps[si] = bmp || img; dirty = true; };
+        if (typeof createImageBitmap === "function") {
+          return createImageBitmap(img).then(done).catch(function(){ done(null); });
+        }
+        done(null); return Promise.resolve();
+      }
+      if (img.complete && img.naturalWidth) return decode();
+      return new Promise(function(resolve){
+        img.addEventListener("load", function(){ decode().then(resolve); }, { once: true });
+        img.addEventListener("error", function(){ resolve(); }, { once: true });
+      });
+    });
+    window.addEventListener("resize", function(){ dirty = true; }, { passive: true });
+    function draw(t){
+      var i = Math.round(clamp(t, 0, 1) * (cfg.count - 1));
+      var si = Math.min(cfg.sheets.length - 1, Math.floor(i / perSheet));
+      var bmp = bitmaps[si];
+      if (!bmp) { /* nearest decoded sheet, else poster underneath */
+        for (var k = 0; k < bitmaps.length; k++) if (bitmaps[k]) { bmp = bitmaps[k]; si = k; break; }
+        if (!bmp) return;
+        i = si * perSheet + Math.min(perSheet - 1, i - si * perSheet);
+        if (Math.floor(i / perSheet) !== si) i = si * perSheet;
+      }
+      var dpr = canvasDpr();
+      var W = Math.round(canvas.clientWidth * dpr);
+      var H = Math.round(canvas.clientHeight * dpr);
+      if (!W || !H) return;
+      if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; dirty = true; }
+      if (!dirty && i === lastIndex && W === lastW && H === lastH) return;
+      var local = i - si * perSheet;
+      var sx = (local % cfg.cols) * cfg.tileW;
+      var sy = Math.floor(local / cfg.cols) * cfg.tileH;
+      var narrow = cfg.hero && W < H;
+      var scale = narrow ? Math.max(W / cfg.tileW, (H * 0.64) / cfg.tileH)
+                         : Math.max(W / cfg.tileW, H / cfg.tileH);
+      var w = cfg.tileW * scale, h = cfg.tileH * scale;
+      var focusX = narrow ? 0.66 : cfg.focusX;
+      var x = clamp(W / 2 - focusX * w, Math.min(0, W - w), 0);
+      var y = narrow ? 0 : clamp(H / 2 - cfg.focusY * h, Math.min(0, H - h), 0);
+      ctx.fillStyle = "#120a14";
+      ctx.fillRect(0, 0, W, H);
+      ctx.drawImage(bmp, sx, sy, cfg.tileW, cfg.tileH, x, y, w, h);
+      lastIndex = i; lastW = W; lastH = H; dirty = false;
+    }
+    return { draw: draw, ready: readyPromises };
+  }
+
   var intro = document.getElementById("intro");
   var introFill = document.getElementById("introFill");
   var introPct = document.getElementById("introPct");
   var introStart = performance.now(), introDone = false;
-  var filmMode = "capture"; /* capture | video | poster */
-  var filmDuration = 0, captureAborted = false, needsDraw = true;
-
   function finishIntro(){
     if (introDone) return;
     introDone = true;
@@ -1003,239 +1047,35 @@ footer a:hover{color:var(--amber-soft)}
     setTimeout(function(){ if (intro && intro.parentNode) intro.parentNode.removeChild(intro); }, 800);
   }
   function finishIntroSoon(){
-    var wait = 700 - (performance.now() - introStart);
+    var wait = 500 - (performance.now() - introStart);
     if (wait <= 0) finishIntro(); else setTimeout(finishIntro, wait);
   }
-  function introProgress(){
-    var p = framesCaptured / FRAME_COUNT;
-    if (introFill) introFill.style.transform = "scaleX(" + p.toFixed(3) + ")";
-    if (introPct) introPct.textContent = Math.round(p * 100) + "%";
-    if (p >= 1) finishIntroSoon();
-  }
-  function setFilmMode(mode){
-    filmMode = mode;
-    var stage = document.getElementById("filmStage");
-    if (stage) {
-      stage.classList.toggle("video-scrub", mode === "video");
-      stage.classList.toggle("film-static", mode === "poster");
-      stage.setAttribute("data-film-mode", mode);
-    }
-    needsDraw = true;
-  }
-  function abortToVideo(){
-    captureAborted = true;
-    setFilmMode("video");
-    finishIntroSoon();
-  }
-
-  function waitForVideo(readyState, events, timeoutMs){
-    return new Promise(function(resolve){
-      if (!filmVideo) { resolve(false); return; }
-      if (filmVideo.readyState >= readyState) { resolve(true); return; }
-      var done = false;
-      var timer = setTimeout(function(){ finish(false); }, timeoutMs);
-      function finish(ok){
-        if (done) return;
-        done = true;
-        clearTimeout(timer);
-        events.forEach(function(ev){ filmVideo.removeEventListener(ev, onReady); });
-        filmVideo.removeEventListener("error", onError);
-        resolve(ok);
-      }
-      function onReady(){ finish(filmVideo.readyState >= readyState); }
-      function onError(){ finish(false); }
-      events.forEach(function(ev){ filmVideo.addEventListener(ev, onReady); });
-      filmVideo.addEventListener("error", onError);
-    });
-  }
-  function seekTo(t){
-    return new Promise(function(resolve){
-      if (filmVideo.readyState >= 2 && Math.abs(filmVideo.currentTime - t) < 0.002) {
-        resolve(true); return;
-      }
-      var done = false;
-      var timer = setTimeout(function(){ finish(false); }, 1400);
-      function finish(ok){
-        if (done) return;
-        done = true;
-        clearTimeout(timer);
-        filmVideo.removeEventListener("seeked", onSeeked);
-        resolve(ok);
-      }
-      function onSeeked(){ finish(true); }
-      filmVideo.addEventListener("seeked", onSeeked);
-      try { filmVideo.currentTime = t; } catch (e) { finish(false); }
-    });
-  }
-
-  /* Captured frames are stored as JPEG blobs behind Image elements —
-     the same browser-managed decode/cache behaviour as image files,
-     so 97 frames do not pin 97 raw bitmaps in memory. If encoding
-     is blocked (tainted canvas in a raw file:// folder preview),
-     keep smaller canvas snapshots instead; drawing those is allowed
-     even when reading pixels back is not. */
-  var encodeCanvas = document.createElement("canvas");
-  var encodeCtx = encodeCanvas.getContext("2d");
-  var encodeBroken = false;
-  function storeSnapshot(i, vw, vh){
-    var c = document.createElement("canvas");
-    var w = Math.min(vw, 854), h = Math.round(vh * w / vw);
-    c.width = w; c.height = h;
-    c.getContext("2d").drawImage(filmVideo, 0, 0, w, h);
-    frames[i] = c; framesReady[i] = true; needsDraw = true;
-  }
-  function captureFrame(i){
-    return new Promise(function(resolve){
-      var vw = filmVideo.videoWidth, vh = filmVideo.videoHeight;
-      if (!vw || !vh) { resolve(false); return; }
-      var settled = false;
-      var timer = setTimeout(function(){ settle(false); }, 2500);
-      function settle(ok){
-        if (settled) return;
-        settled = true;
-        clearTimeout(timer);
-        resolve(ok);
-      }
-      if (encodeBroken) { storeSnapshot(i, vw, vh); settle(true); return; }
-      var ew = Math.min(vw, 1152), eh = Math.round(vh * ew / vw);
-      encodeCanvas.width = ew; encodeCanvas.height = eh;
-      encodeCtx.drawImage(filmVideo, 0, 0, ew, eh);
-      try {
-        encodeCanvas.toBlob(function(blob){
-          if (!blob) { encodeBroken = true; storeSnapshot(i, vw, vh); settle(true); return; }
-          var url = URL.createObjectURL(blob);
-          var img = new Image();
-          img.onload = function(){
-            frames[i] = img; framesReady[i] = true; needsDraw = true; settle(true);
-          };
-          img.onerror = function(){ URL.revokeObjectURL(url); settle(false); };
-          img.src = url;
-        }, "image/jpeg", 0.85);
-      } catch (e) {
-        encodeBroken = true;
-        storeSnapshot(i, vw, vh);
-        settle(true);
-      }
-    });
-  }
-
-  async function captureFilm(){
-    var okMeta = await waitForVideo(1, ["loadedmetadata"], 7000);
-    if (!okMeta || !filmVideo || !isFinite(filmVideo.duration) || !filmVideo.duration) {
-      setFilmMode("poster"); finishIntroSoon(); return;
-    }
-    filmDuration = filmVideo.duration;
-    var okData = await waitForVideo(2, ["loadeddata", "canplay"], 7000);
-    if (!okData) { abortToVideo(); return; }
-    var end = Math.max(filmDuration - 0.08, 0.1);
-    if (reduced) {
-      /* final frame only, all beat text static (CSS) */
-      var seekedLast = await seekTo(end);
-      var okLast = seekedLast && await captureFrame(FRAME_COUNT - 1);
-      if (!okLast) setFilmMode("poster");
-      needsDraw = true;
-      return;
-    }
-    var failures = 0, captureStart = performance.now();
-    for (var i = 0; i < FRAME_COUNT; i++) {
-      if (captureAborted) return;
-      var seeked = await seekTo((i / (FRAME_COUNT - 1)) * end);
-      var ok = seeked && await captureFrame(i);
-      if (ok) framesCaptured++; else failures++;
-      introProgress();
-      /* Slow-device guard: if capture is crawling, hand the film to
-         the video element itself instead of trapping the reader. */
-      var elapsed = performance.now() - captureStart;
-      if ((i === 23 && elapsed > 4500) || failures > 14 ||
-          (elapsed > 14000 && framesCaptured < 60)) {
-        abortToVideo();
-        return;
-      }
-    }
-    introProgress();
-    var stageEl = document.getElementById("filmStage");
-    if (stageEl) stageEl.setAttribute("data-frames-captured", String(framesCaptured));
-  }
-
-  var heroCapturePromise = null;
-  if (filmVideo) {
-    filmVideo.muted = true;
-    filmVideo.playsInline = true;
-    filmVideo.pause();
-  }
+  var heroFilm = makeSheetFilm({
+    canvas: document.getElementById("filmCanvas"),
+    sheets: Array.prototype.slice.call(document.querySelectorAll("[data-hero-sheet]")),
+    count: 60, cols: 4, tileW: 854, tileH: 480, focusX: 0.5, focusY: 0.46, hero: true
+  });
+  function drawFilm(t){ heroFilm.draw(t); }
   if (reduced) {
     document.body.classList.add("loaded");
     if (intro && intro.parentNode) intro.parentNode.removeChild(intro);
     introDone = true;
-    heroCapturePromise = captureFilm();
   } else {
     document.body.classList.add("intro-lock");
     if (lenis) lenis.stop();
     document.getElementById("introSkip").addEventListener("click", finishIntro);
-    heroCapturePromise = captureFilm();
-    setTimeout(finishIntro, 10000); /* never trap the reader */
-  }
-
-  var lastDrawnIndex = -1, lastDrawnW = 0, lastDrawnH = 0;
-  function nearestReady(i){
-    if (framesReady[i]) return i;
-    for (var d = 1; d < FRAME_COUNT; d++) {
-      if (i - d >= 0 && framesReady[i - d]) return i - d;
-      if (i + d < FRAME_COUNT && framesReady[i + d]) return i + d;
-    }
-    return -1;
-  }
-  function drawCover(img, alpha){
-    var W = canvas.width, H = canvas.height;
-    var iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
-    if (!iw || !ih) return;
-    var narrow = W < H;
-    /* narrow screens: film occupies the top ~64% so the beat text sits
-       below the bottle, never over its label */
-    var scale = narrow ? Math.max(W / iw, (H * 0.64) / ih)
-                       : Math.max(W / iw, H / ih);
-    var w = iw * scale, h = ih * scale;
-    var focusX = narrow ? 0.66 : 0.5;
-    var x = clamp(W / 2 - focusX * w, Math.min(0, W - w), 0);
-    var y = narrow ? 0 : clamp(H / 2 - 0.46 * h, Math.min(0, H - h), 0);
-    ctx.globalAlpha = alpha;
-    ctx.drawImage(img, x, y, w, h);
-    ctx.globalAlpha = 1;
-  }
-  function drawFilm(t){
-    if (filmMode === "poster") return; /* poster stays under the beats */
-    if (filmMode === "video") {
-      /* eased currentTime scrub: smoothY already eases the target,
-         so seek straight to it whenever it has moved enough */
-      if (filmVideo && filmDuration && filmVideo.readyState >= 1 &&
-          !filmVideo.seeking) {
-        var target = clamp(t, 0, 1) * Math.max(filmDuration - 0.08, 0);
-        if (Math.abs(filmVideo.currentTime - target) > 0.045) {
-          try { filmVideo.currentTime = target; } catch (e) { /* poster */ }
-        }
-      }
-      return;
-    }
-    var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    var W = Math.round(canvas.clientWidth * dpr);
-    var H = Math.round(canvas.clientHeight * dpr);
-    if (!W || !H) return;
-    if (canvas.width !== W || canvas.height !== H) {
-      canvas.width = W; canvas.height = H; needsDraw = true;
-    }
-    var exact = clamp(t, 0, 1) * (FRAME_COUNT - 1);
-    var i = Math.floor(exact), frac = exact - i;
-    var j = nearestReady(i);
-    if (j < 0) return; /* poster underneath stays visible */
-    if (!needsDraw && j === lastDrawnIndex && W === lastDrawnW && H === lastDrawnH && frac < 0.02) return;
-    ctx.fillStyle = "#120a14";
-    ctx.fillRect(0, 0, W, H);
-    drawCover(frames[j], 1);
-    /* crossfade into the next frame for sub-frame smoothness */
-    if (frac > 0.02 && i + 1 < FRAME_COUNT && framesReady[i + 1] && j === i) {
-      drawCover(frames[i + 1], frac);
-    }
-    lastDrawnIndex = j; lastDrawnW = W; lastDrawnH = H; needsDraw = false;
+    var introTick = setInterval(function(){
+      var p = Math.min(0.92, (performance.now() - introStart) / 1600);
+      if (introFill) introFill.style.transform = "scaleX(" + p.toFixed(3) + ")";
+      if (introPct) introPct.textContent = Math.round(p * 100) + "%";
+    }, 90);
+    heroFilm.ready[0].then(function(){
+      clearInterval(introTick);
+      if (introFill) introFill.style.transform = "scaleX(1)";
+      if (introPct) introPct.textContent = "100%";
+      finishIntroSoon();
+    });
+    setTimeout(function(){ clearInterval(introTick); finishIntro(); }, 3500);
   }
 
   /* film time vs scroll progress: flat where a beat is read,
@@ -1275,7 +1115,8 @@ footer a:hover{color:var(--amber-soft)}
       var opacity = clamp(Math.min(inP, 1 - outP) * 1.7, 0, 1);
       var drift = (1 - inP) * 46 - outP * 64;
       el.style.opacity = opacity.toFixed(3);
-      el.style.filter = "blur(" + ((1 - opacity) * 10).toFixed(1) + "px)";
+      var blurQ = Math.round((1 - opacity) * 20) / 2;
+      if (el._blurQ !== blurQ) { el._blurQ = blurQ; el.style.filter = blurQ ? "blur(" + blurQ + "px)" : "none"; }
       el.style.transform = mobileMQ.matches
         ? "translateY(" + drift.toFixed(1) + "px)"
         : "translateY(calc(-50% + " + drift.toFixed(1) + "px))";
@@ -1503,25 +1344,10 @@ footer a:hover{color:var(--amber-soft)}
   }
 
   /* ---------- scene films: packaging + ingredients + ritual ----------
-     Same runtime frame-capture technique as the hero film, but lazy:
-     each film is a statically-referenced mp4 with preload="none";
-     capture starts only when its section nears the viewport (never
-     blocking the hero preloader), captures run one at a time, and
-     scroll scrubs the captured frames on canvas so reverse scroll
-     reverses the film exactly. Fallbacks: eased currentTime scrub
-     of the video itself, then the poster photograph. Reduced motion
-     never starts a scene — poster and full copy stay static (CSS). */
+     Same sprite-sheet technique as the hero. Sheets are lazy-loaded
+     images; decoding happens once, off the scroll path. Reduced
+     motion never creates a scene — poster and copy stay static. */
   var scenes = [];
-  var sceneCaptureChain = Promise.resolve();
-  function waitForIntro(){
-    /* never decode two films at once: a busy decoder hands back
-       black frames, so wait for the hero capture to finish */
-    if (!heroCapturePromise) return Promise.resolve();
-    return Promise.race([
-      heroCapturePromise.catch(function(){}),
-      new Promise(function(resolve){ setTimeout(resolve, 20000); })
-    ]);
-  }
   function mapFn(map){
     return function(p){
       for (var k = 1; k < map.length; k++) {
@@ -1536,252 +1362,29 @@ footer a:hover{color:var(--amber-soft)}
     };
   }
   function makeScene(cfg){
-    var wrap = cfg.wrap, video = cfg.video, canvas = cfg.canvas;
-    if (!wrap || !video || !canvas) return null;
-    var ctx2 = canvas.getContext("2d");
-    var COUNT = cfg.count;
-    var frames = new Array(COUNT), ready = new Array(COUNT);
-    var captured = 0, duration = 0, mode = "capture", started = false;
-    var smoothP = 0, firstUpdate = true, needsDraw = true;
-    var lastIndex = -1, lastW = 0, lastH = 0, lastP = -1;
-    var enc = document.createElement("canvas"), encCtx = enc.getContext("2d");
-    var encBroken = false;
-    var sample = document.createElement("canvas");
-    sample.width = 16; sample.height = 16;
-    var sampleCtx = sample.getContext("2d", { willReadFrequently: true });
-    function frameIsBlack(){
-      try {
-        sampleCtx.drawImage(enc, 0, 0, 16, 16);
-        var d = sampleCtx.getImageData(0, 0, 16, 16).data, sum = 0;
-        for (var k = 0; k < d.length; k += 4) sum += d[k] + d[k + 1] + d[k + 2];
-        return sum / (256 * 3) < 4;
-      } catch (e) { return false; } /* tainted canvas: assume fine */
-    }
-    video.muted = true;
-    video.playsInline = true;
-    video.pause();
-
-    function setMode(m){
-      mode = m;
-      wrap.classList.toggle("video-scrub", m === "video");
-      wrap.setAttribute("data-film-mode", m);
-      needsDraw = true;
-    }
-    function waitReady(state, events, timeoutMs){
-      return new Promise(function(resolve){
-        if (video.readyState >= state) { resolve(true); return; }
-        var done = false;
-        var timer = setTimeout(function(){ finish(false); }, timeoutMs);
-        function finish(ok){
-          if (done) return;
-          done = true;
-          clearTimeout(timer);
-          events.forEach(function(ev){ video.removeEventListener(ev, onReady); });
-          video.removeEventListener("error", onError);
-          resolve(ok);
-        }
-        function onReady(){ finish(video.readyState >= state); }
-        function onError(){ finish(false); }
-        events.forEach(function(ev){ video.addEventListener(ev, onReady); });
-        video.addEventListener("error", onError);
-      });
-    }
-    function seek(t){
-      return new Promise(function(resolve){
-        if (video.readyState >= 2 && Math.abs(video.currentTime - t) < 0.002) {
-          resolve(true); return;
-        }
-        var done = false;
-        var timer = setTimeout(function(){ finish(false); }, 1400);
-        function finish(ok){
-          if (done) return;
-          done = true;
-          clearTimeout(timer);
-          video.removeEventListener("seeked", onSeeked);
-          resolve(ok);
-        }
-        function onSeeked(){ finish(true); }
-        video.addEventListener("seeked", onSeeked);
-        try { video.currentTime = t; } catch (e) { finish(false); }
-      });
-    }
-    function snapshot(i, vw, vh){
-      var c = document.createElement("canvas");
-      var w = Math.min(vw, cfg.snapshotW), h = Math.round(vh * w / vw);
-      c.width = w; c.height = h;
-      c.getContext("2d").drawImage(video, 0, 0, w, h);
-      frames[i] = c; ready[i] = true; needsDraw = true;
-    }
-    function captureOne(i){
-      return new Promise(function(resolve){
-        var vw = video.videoWidth, vh = video.videoHeight;
-        if (!vw || !vh) { resolve(false); return; }
-        var settled = false;
-        var timer = setTimeout(function(){ settle(false); }, 2500);
-        function settle(ok){
-          if (settled) return;
-          settled = true;
-          clearTimeout(timer);
-          resolve(ok);
-        }
-        if (encBroken) { snapshot(i, vw, vh); settle(true); return; }
-        var ew = Math.min(vw, cfg.encodeW), eh = Math.round(vh * ew / vw);
-        enc.width = ew; enc.height = eh;
-        encCtx.drawImage(video, 0, 0, ew, eh);
-        if (frameIsBlack()) { settle(false); return; }
-        try {
-          enc.toBlob(function(blob){
-            if (!blob) { encBroken = true; snapshot(i, vw, vh); settle(true); return; }
-            var url = URL.createObjectURL(blob);
-            var img = new Image();
-            img.onload = function(){
-              frames[i] = img; ready[i] = true; needsDraw = true; settle(true);
-            };
-            img.onerror = function(){ URL.revokeObjectURL(url); settle(false); };
-            img.src = url;
-          }, "image/jpeg", 0.85);
-        } catch (e) {
-          encBroken = true;
-          snapshot(i, vw, vh);
-          settle(true);
-        }
-      });
-    }
-    async function capture(){
-      await waitForIntro();
-      try { video.load(); } catch (e) { /* poster fallback below */ }
-      var okMeta = await waitReady(1, ["loadedmetadata"], 9000);
-      if (!okMeta || !isFinite(video.duration) || !video.duration) {
-        setMode("poster"); return;
-      }
-      duration = video.duration;
-      var okData = await waitReady(2, ["loadeddata", "canplay"], 9000);
-      if (!okData) { setMode("video"); return; }
-      var end = Math.max(duration - 0.08, 0.1);
-      var failures = 0, start = performance.now();
-      async function grab(i){
-        /* first frame sits a hair past t=0: seeking to exactly 0 can
-           capture before the decoder presents anything (black) */
-        var seeked = await seek(Math.max((i / (COUNT - 1)) * end, 0.06));
-        if (seeked && video.requestVideoFrameCallback) {
-          await new Promise(function(resolve){
-            var done = false;
-            var timer = setTimeout(function(){ if (!done) { done = true; resolve(); } }, 150);
-            video.requestVideoFrameCallback(function(){
-              if (!done) { done = true; clearTimeout(timer); resolve(); }
-            });
-          });
-        }
-        return seeked && await captureOne(i);
-      }
-      for (var i = 0; i < COUNT; i++) {
-        var ok = await grab(i);
-        if (!ok) { /* one retry: decoder may not have presented yet */
-          await new Promise(function(resolve){ setTimeout(resolve, 350); });
-          ok = await grab(i);
-        }
-        if (ok) captured++; else failures++;
-        /* slow-device guard: hand the film to the video element */
-        var elapsed = performance.now() - start;
-        if ((i === 17 && elapsed > 6000) || failures > 10 ||
-            (elapsed > 16000 && captured < 40)) {
-          setMode("video"); return;
-        }
-      }
-      wrap.setAttribute("data-frames-captured", String(captured));
-      needsDraw = true;
-    }
-    function start(){
-      if (started) return;
-      started = true;
-      sceneCaptureChain = sceneCaptureChain.then(capture)
-        .catch(function(){ setMode("poster"); });
-    }
-    if ("IntersectionObserver" in window) {
-      var io2 = new IntersectionObserver(function(es){
-        es.forEach(function(e){
-          if (e.isIntersecting) { start(); io2.disconnect(); }
-        });
-      }, { rootMargin: "160% 0px 160% 0px" });
-      io2.observe(wrap);
-    } else {
-      start();
-    }
-
-    function nearest(i){
-      if (ready[i]) return i;
-      for (var d = 1; d < COUNT; d++) {
-        if (i - d >= 0 && ready[i - d]) return i - d;
-        if (i + d < COUNT && ready[i + d]) return i + d;
-      }
-      return -1;
-    }
-    function drawCover(img, alpha, W, H){
-      var iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
-      if (!iw || !ih) return;
-      var scale = Math.max(W / iw, H / ih);
-      var w = iw * scale, h = ih * scale;
-      var x = clamp(W / 2 - cfg.focusX * w, Math.min(0, W - w), 0);
-      var y = clamp(H / 2 - cfg.focusY * h, Math.min(0, H - h), 0);
-      ctx2.globalAlpha = alpha;
-      ctx2.drawImage(img, x, y, w, h);
-      ctx2.globalAlpha = 1;
-    }
-    function draw(t){
-      if (mode === "poster") return; /* poster photograph stays */
-      if (mode === "video") {
-        if (duration && video.readyState >= 1 && !video.seeking) {
-          var target = clamp(t, 0, 1) * Math.max(duration - 0.08, 0);
-          if (Math.abs(video.currentTime - target) > 0.045) {
-            try { video.currentTime = target; } catch (e) { /* poster */ }
-          }
-        }
-        return;
-      }
-      var dpr = Math.min(window.devicePixelRatio || 1, 2);
-      var W = Math.round(canvas.clientWidth * dpr);
-      var H = Math.round(canvas.clientHeight * dpr);
-      if (!W || !H) return;
-      if (canvas.width !== W || canvas.height !== H) {
-        canvas.width = W; canvas.height = H; needsDraw = true;
-      }
-      var exact = clamp(t, 0, 1) * (COUNT - 1);
-      var i = Math.floor(exact), frac = exact - i;
-      var j = nearest(i);
-      if (j < 0) return; /* poster underneath stays visible */
-      if (!needsDraw && j === lastIndex && W === lastW && H === lastH && frac < 0.02) return;
-      ctx2.fillStyle = "#120a14";
-      ctx2.fillRect(0, 0, W, H);
-      drawCover(frames[j], 1, W, H);
-      if (frac > 0.02 && i + 1 < COUNT && ready[i + 1] && j === i) {
-        drawCover(frames[i + 1], frac, W, H);
-      }
-      lastIndex = j; lastW = W; lastH = H; needsDraw = false;
-    }
+    var wrap = cfg.wrap;
+    if (!wrap || !cfg.canvas) return null;
+    var film = makeSheetFilm(cfg);
+    var smoothP = 0, firstUpdate = true, lastP = -1;
     function update(dt){
       var vh = window.innerHeight;
       var rect = wrap.getBoundingClientRect();
       var total = Math.max(wrap.offsetHeight - vh, 1);
-      var p = cfg.progress ? cfg.progress()
-                           : clamp(-rect.top / total, 0, 1);
-      if (firstUpdate) {
-        smoothP = p; firstUpdate = false;
-      } else {
-        smoothP += (p - smoothP) * (1 - Math.exp(-dt / 120));
+      var p = cfg.progress ? cfg.progress() : clamp(-rect.top / total, 0, 1);
+      if (firstUpdate) { smoothP = p; firstUpdate = false; }
+      else {
+        smoothP += (p - smoothP) * (1 - Math.exp(-dt / 55));
         if (Math.abs(p - smoothP) < 0.0005) smoothP = p;
       }
       if (rect.bottom < -40 || rect.top > vh + 40) return;
-      draw(cfg.time(smoothP));
+      film.draw(cfg.time(smoothP));
       if (cfg.onProgress && Math.abs(smoothP - lastP) > 0.0004) {
         cfg.onProgress(smoothP);
         lastP = smoothP;
       }
     }
-    window.addEventListener("resize", function(){ needsDraw = true; }, { passive: true });
     return { update: update };
   }
-
-  /* ritual steps follow the droplet: forms / falls / spreads / settles */
   var ritualSteps = document.querySelectorAll(".step");
   var ritualFill = document.getElementById("ritualFill");
   var ritualNow = document.getElementById("ritualNow");
@@ -1790,25 +1393,19 @@ footer a:hover{color:var(--amber-soft)}
     var idx = Math.min(3, Math.floor(p * 4));
     if (idx !== ritualStepIdx) {
       ritualStepIdx = idx;
-      ritualSteps.forEach(function(el, i){
-        el.classList.toggle("active", i === idx);
-      });
+      ritualSteps.forEach(function(el, i){ el.classList.toggle("active", i === idx); });
       if (ritualNow) ritualNow.textContent = "0" + (idx + 1);
     }
     if (ritualFill) ritualFill.style.transform = "scaleX(" + p.toFixed(3) + ")";
   }
   if (!reduced) {
-    /* packaging: desktop scrubs while the sticky bottle sits beside
-       the scrolling copy; on phones the film itself travels through
-       the viewport, so progress follows the frame, not the section */
     var pdpWrap = document.getElementById("pdpWrap");
     var packFrame = document.getElementById("packFrame");
     var packFill = document.getElementById("packFill");
     var packagingScene = makeScene({
-      wrap: pdpWrap,
-      video: document.getElementById("packVideo"),
-      canvas: document.getElementById("packCanvas"),
-      count: 73, encodeW: 848, snapshotW: 640, focusX: 0.5, focusY: 0.42,
+      wrap: pdpWrap, canvas: document.getElementById("packCanvas"),
+      sheets: Array.prototype.slice.call(document.querySelectorAll("[data-pack-sheet]")),
+      count: 48, cols: 6, tileW: 512, tileH: 648, focusX: 0.5, focusY: 0.42,
       time: mapFn([[0, 0], [0.3, 0.28], [0.6, 0.58], [1, 1]]),
       progress: function(){
         var vh = window.innerHeight;
@@ -1820,22 +1417,18 @@ footer a:hover{color:var(--amber-soft)}
         var total = Math.max(pdpWrap.offsetHeight - vh, 1);
         return clamp(-rect.top / total, 0, 1);
       },
-      onProgress: function(p){
-        if (packFill) packFill.style.transform = "scaleX(" + p.toFixed(3) + ")";
-      }
+      onProgress: function(p){ if (packFill) packFill.style.transform = "scaleX(" + p.toFixed(3) + ")"; }
     });
     var notesScene = makeScene({
-      wrap: notesSection,
-      video: document.getElementById("notesVideo"),
-      canvas: document.getElementById("notesCanvas"),
-      count: 73, encodeW: 1152, snapshotW: 854, focusX: 0.40, focusY: 0.5,
+      wrap: notesSection, canvas: document.getElementById("notesCanvas"),
+      sheets: Array.prototype.slice.call(document.querySelectorAll("[data-notes-sheet]")),
+      count: 48, cols: 4, tileW: 854, tileH: 480, focusX: 0.40, focusY: 0.5,
       time: mapFn([[0, 0], [0.3, 0.26], [0.6, 0.58], [1, 1]])
     });
     var ritualScene = makeScene({
-      wrap: document.getElementById("ritualWrap"),
-      video: document.getElementById("ritualVideo"),
-      canvas: document.getElementById("ritualCanvas"),
-      count: 73, encodeW: 848, snapshotW: 640, focusX: 0.5, focusY: 0.42,
+      wrap: document.getElementById("ritualWrap"), canvas: document.getElementById("ritualCanvas"),
+      sheets: Array.prototype.slice.call(document.querySelectorAll("[data-ritual-sheet]")),
+      count: 48, cols: 6, tileW: 512, tileH: 648, focusX: 0.5, focusY: 0.42,
       time: mapFn([[0, 0], [0.25, 0.2], [0.5, 0.46], [0.75, 0.72], [1, 1]]),
       onProgress: ritualProgress
     });
@@ -1848,7 +1441,6 @@ footer a:hover{color:var(--amber-soft)}
   var filmWrap = document.getElementById("filmWrap");
   var plxEls = Array.prototype.slice.call(document.querySelectorAll("[data-plx]"));
   var smoothY = window.scrollY, lastT = performance.now(), lastP = -1;
-  window.addEventListener("resize", function(){ needsDraw = true; }, { passive: true });
   function frame(now){
     requestAnimationFrame(frame);
     var dt = Math.min(now - lastT, 100); lastT = now;
@@ -1856,7 +1448,7 @@ footer a:hover{color:var(--amber-soft)}
       smoothY = window.scrollY;
       drawFilm(1);
     } else {
-      smoothY += (window.scrollY - smoothY) * (1 - Math.exp(-dt / 120));
+      smoothY += (window.scrollY - smoothY) * (1 - Math.exp(-dt / 55));
       if (Math.abs(window.scrollY - smoothY) < 0.05) smoothY = window.scrollY;
       var total = Math.max(filmWrap.offsetHeight - window.innerHeight, 1);
       var p = clamp(smoothY / total, 0, 1);
@@ -1867,6 +1459,7 @@ footer a:hover{color:var(--amber-soft)}
     }
     /* parallax photos below the film drift against the scroll */
     var vh = window.innerHeight;
+    if (Math.abs(window.scrollY - (frame._ls || 0)) >= 0.5) {
     for (var i = 0; i < plxEls.length; i++) {
       var el = plxEls[i], r = el.parentElement.getBoundingClientRect();
       if (r.bottom < -80 || r.top > vh + 80) continue;
@@ -1874,6 +1467,8 @@ footer a:hover{color:var(--amber-soft)}
       var shift = -progress * parseFloat(el.getAttribute("data-plx")) * 100;
       el.style.transform = "translateY(" + shift.toFixed(2) + "%)";
     }
+    }
+    frame._ls = window.scrollY;
   }
   if (!reduced) updateBeats(0);
   requestAnimationFrame(frame);
